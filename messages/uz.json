@@ -87,9 +87,13 @@
     "country": "Yashash davlati",
     "countryPlaceholder": "Davlatingizni tanlang",
     "countriesFailed": "Davlatlar roʻyxatini yuklab boʻlmadi. Iltimos, sahifani yangilang.",
-    "invite": "Taklif kodi",
+    "invite": "Referal kodi",
     "optional": "(ixtiyoriy)",
-    "invitePlaceholder": "Taklif kodini kiriting",
+    "invitePlaceholder": "Referal kodini tanlang",
+    "refCodes": {
+      "saraRedjil": "Sara Redjil",
+      "nahlaMetwally": "Nahla Metwally"
+    },
     "termsBefore": "Men quyidagi hujjatlar bilan tanishib chiqdim va ularga rozilik bildiraman:",
     "termsLink": "Foydalanish shartlari",
     "bonusTermsLink": "Bonus shartlari",
@@ -113,7 +117,8 @@
       "validCountry": "Iltimos, roʻyxatdan davlatni tanlang.",
       "phone": "Iltimos, mobil raqamingizni kiriting.",
       "phoneInvalid": "Iltimos, toʻgʻri mobil raqamni kiriting.",
-      "terms": "Davom etish uchun shartlarni qabul qiling."
+      "terms": "Davom etish uchun shartlarni qabul qiling.",
+      "invite": "Iltimos, referal kodini tanlang."
     },
     "toast": {
       "otpSent": "Elektron pochtangizga 6 xonali kod yubordik.",

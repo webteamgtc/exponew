@@ -22,13 +22,14 @@ import { ChevronDown, Gift, Globe, KeyRound, LoaderCircle, LockKeyhole, Mail, Ti
 import { Button } from '@/components/ui/button';
 import { EASE } from '@/components/motion';
 import { EMAIL_RE, LETTERS_RE, PHONE_COUNTRIES, Field, dialFor, fieldBox as box, fieldInput as input, fieldState as boxState, phoneCountryOf, phoneField as phoneCls, post, useGtcCountries } from '@/components/shared/formKit';
-import { EXPO, hasBonusOffer } from '@/config/expo';
+import { EXPO, hasBonusOffer, hasRefCodePicker } from '@/config/expo';
 import { cn } from '@/lib/utils';
 import OtpBoxes from './OtpBoxes';
 import RegisterSuccess from './RegisterSuccess';
 
-const EMPTY = { firstname: '', lastname: '', phone: '', email: '', otp: '', country: '', invite: EXPO.inviteCode, terms: false };
-const REQUIRED = ['firstname', 'lastname', 'phone', 'email', 'otp', 'country', 'terms'];
+const refPicker = hasRefCodePicker();
+const EMPTY = { firstname: '', lastname: '', phone: '', email: '', otp: '', country: '', invite: refPicker ? '' : EXPO.inviteCode, terms: false };
+const REQUIRED = ['firstname', 'lastname', 'phone', 'email', 'otp', 'country', ...(refPicker ? ['invite'] : []), 'terms'];
 const RESEND_SECONDS = 60;
 
 function readUrlParams() {
@@ -58,8 +59,10 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
   useEffect(() => {
     const { partner, locked, deepLink: dl } = readUrlParams();
     // with forceInviteCode the expo's code stays, whatever the link says
-    if (partner && !EXPO.forceInviteCode) setValues((v) => ({ ...v, invite: partner }));
-    setInviteLocked(locked);
+    const codes = EXPO.refCodes?.map((r) => r.code) ?? [];
+    const allowed = partner && (!codes.length || codes.includes(partner));
+    if (allowed && !EXPO.forceInviteCode) setValues((v) => ({ ...v, invite: partner }));
+    setInviteLocked(locked && !!allowed);
     setDeepLink(dl);
   }, []);
 
@@ -74,8 +77,7 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
     return () => clearTimeout(id);
   }, [cooldown]);
 
-  // the expo's code is shown filled in; it can't be edited when forced (or when it came from a ?ref= link)
-  const inviteReadOnly = EXPO.forceInviteCode || inviteLocked;
+  const inviteReadOnly = (EXPO.forceInviteCode && !refPicker) || inviteLocked;
   const selected = countries.find((c) => c.name === values.country);
   const dial = dialFor(selected);
   const phoneEmpty = !values.phone || /^\+\d{0,4}$/.test(values.phone);
@@ -99,6 +101,7 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
     else if (!/^\d{6}$/.test(values.otp)) e.otp = t('errors.otpLength');
     if (!values.country) e.country = t('errors.country');
     if (!values.terms) e.terms = t('errors.terms');
+    if (refPicker && !values.invite) e.invite = t('errors.invite');
     return e;
   }, [values, phoneEmpty, t]);
 
@@ -175,7 +178,12 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
 
   /** Clears everything for the next visitor (keeps the country and a locked invitation code, otherwise back to the expo's code). */
   const reset = () => {
-    setValues((v) => ({ ...EMPTY, country: v.country, phone: dial ? `+${dial}` : '', invite: inviteReadOnly ? v.invite : EXPO.inviteCode }));
+    setValues((v) => ({
+      ...EMPTY,
+      country: v.country,
+      phone: dial ? `+${dial}` : '',
+      invite: inviteReadOnly ? v.invite : refPicker ? '' : EXPO.inviteCode
+    }));
     setTouched({});
     setCodeSent(false);
     setCooldown(0);
@@ -311,13 +319,37 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
                 id="expo-invite"
                 label={
                   <>
-                    {t('invite')} {!EXPO.forceInviteCode && <span className="font-normal text-ink/40">{t('optional')}</span>}
+                    {t('invite')} {!refPicker && !EXPO.forceInviteCode && <span className="font-normal text-ink/40">{t('optional')}</span>}
                   </>
                 }
+                error={err('invite')}
               >
-                <div className={cn(box, boxState(false), inviteReadOnly && 'bg-brand-50/60')}>
+                <div className={cn(box, boxState(err('invite')), inviteReadOnly && 'bg-brand-50/60', refPicker && 'relative')}>
                   <Ticket className="size-4 shrink-0 text-ink/35" />
-                  <input id="expo-invite" className={input} value={values.invite} onChange={set('invite')} readOnly={inviteReadOnly} placeholder={t('invitePlaceholder')} autoComplete="off" />
+                  {refPicker ? (
+                    <>
+                      <select
+                        id="expo-invite"
+                        className={cn(input, 'cursor-pointer appearance-none pe-6', !values.invite && 'text-ink/35')}
+                        value={values.invite}
+                        onChange={set('invite')}
+                        onBlur={blur('invite')}
+                        disabled={inviteReadOnly}
+                      >
+                        <option value="" disabled>
+                          {t('invitePlaceholder')}
+                        </option>
+                        {EXPO.refCodes.map((r) => (
+                          <option key={r.code} value={r.code} className="text-ink">
+                            {t(`refCodes.${r.key}`)}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute end-3.5 size-4 text-ink/40" />
+                    </>
+                  ) : (
+                    <input id="expo-invite" className={input} value={values.invite} onChange={set('invite')} readOnly={inviteReadOnly} placeholder={t('invitePlaceholder')} autoComplete="off" />
+                  )}
                 </div>
               </Field>
 

@@ -8,15 +8,15 @@
   "hero": {
     "kicker": "Official Sponsor · Smart Vision Summit Cairo 2026",
     "titleLine1": "From Cairo to global markets",
-    "titleLine2": "With GTCFX",
-    "sponsorIntro": "Open your GTC Cent account with GTCFX and access an integrated trading experience across global financial markets.",
+    "titleLine2": "Your ${amount} trading bonus.",
+    "sponsorIntro": "Open your GTC Cent account with GTCFX at Smart Vision Summit in Cairo. Register in minutes—no deposit needed—and claim your ${amount} USD trading bonus for integrated access to global financial markets.",
     "dateLabel": "Date",
     "venueLabel": "Venue",
     "bonusCurrency": "USD",
     "bonusLabel": "Trading bonus",
     "noDeposit": "No deposit needed.",
     "lead": "Open a GTC Cent account and put your next move into motion with a ${amount} trading bonus.",
-    "terms": "Terms and conditions apply.",
+    "terms": "Eligibility and bonus terms apply.",
     "boothBadge": "Visit us at Booth {booth}",
     "stepsDetailed": [
       {
@@ -27,12 +27,12 @@
       {
         "id": "activate",
         "label": "Activate",
-        "text": "Log in and complete your profile to verify your account."
+        "text": "Log in and complete your profile to unlock your bonus."
       },
       {
         "id": "trade",
         "label": "Start trading",
-        "text": "Trade forex, metals, indices and more on MT4, MT5 or GTC Go."
+        "text": "Trade forex, metals, indices and more with your {amount} USD bonus on MT4, MT5 or GTC Go."
       }
     ],
     "stepsTitle": "How it works",
@@ -68,7 +68,7 @@
   "form": {
     "eyebrow": "Open your account",
     "title": "Register now",
-    "subtitle": "Register in minutes to access global markets with GTCFX.",
+    "subtitle": "Register in minutes at Smart Vision Summit Cairo to access global markets with GTCFX.",
     "firstName": "First name",
     "firstNamePlaceholder": "e.g. Alex",
     "lastName": "Last name",
@@ -87,9 +87,13 @@
     "country": "Country of residence",
     "countryPlaceholder": "Choose your country",
     "countriesFailed": "Couldn’t load the country list. Please refresh the page.",
-    "invite": "Invitation code",
+    "invite": "Ref code",
     "optional": "(optional)",
-    "invitePlaceholder": "Enter invitation code",
+    "invitePlaceholder": "Select your ref code",
+    "refCodes": {
+      "saraRedjil": "Sara Redjil",
+      "nahlaMetwally": "Nahla Metwally"
+    },
     "termsBefore": "I have read and agree to the",
     "termsLink": "Terms & Conditions",
     "bonusTermsLink": "Bonus Terms",
@@ -113,7 +117,8 @@
       "validCountry": "Please choose a country from the list.",
       "phone": "Please enter your mobile number.",
       "phoneInvalid": "Please enter a valid mobile number.",
-      "terms": "Please accept the terms to continue."
+      "terms": "Please accept the terms to continue.",
+      "invite": "Please select a ref code."
     },
     "toast": {
       "otpSent": "We’ve sent a 6-digit code to your email.",
@@ -122,7 +127,7 @@
     },
     "passwordNote": "No password to create: we’ll set up your account and email your login details as soon as it’s open.",
     "eyebrowBonus": "${amount} welcome bonus",
-    "subtitleBonus": "Create your account to claim your ${amount} trading bonus.",
+    "subtitleBonus": "Create your GTC Cent account at the Cairo summit and claim your ${amount} USD trading bonus.",
     "submitBonus": "Get my ${amount} bonus"
   },
   "success": {
@@ -145,7 +150,7 @@
       {
         "id": "trade",
         "label": "Log in and start trading",
-        "text": "Sign in with your login details, activate your account and trade with your ${amount} bonus."
+        "text": "Sign in with your login details, activate your account and trade with your {amount} USD bonus."
       }
     ],
     "app": {
@@ -263,8 +268,8 @@
     "contact": "Contact us",
     "items": [
       {
-        "q": "Do I need to deposit to open an account?",
-        "a": "No. Register on this page to open a GTC Cent account. No deposit is required to get started."
+        "q": "Do I need to deposit to get the {amount} USD bonus?",
+        "a": "No. Register on this page at Smart Vision Summit Cairo 2026 to open a GTC Cent account. Your {amount} USD trading bonus is added once your account is activated. No deposit is needed."
       },
       {
         "q": "Why don’t I choose a password?",
@@ -272,15 +277,15 @@
       },
       {
         "q": "How do I activate my account?",
-        "a": "Log in to the client portal with the details we emailed you, complete your profile and verify your identity."
+        "a": "Log in to the client portal with the details we emailed you, complete your profile and verify your identity. Your bonus is unlocked once verification is approved."
       },
       {
-        "q": "What can I trade?",
+        "q": "What can I trade with the bonus?",
         "a": "Forex, metals, energy, indices and more, on MetaTrader 4, MetaTrader 5 or the GTC Go app."
       },
       {
-        "q": "What account type do I open here?",
-        "a": "A GTC Cent account, designed to help you start trading global markets on GTCFX platforms."
+        "q": "Can I withdraw the bonus?",
+        "a": "The bonus is for trading. Profits you make with it can be withdrawn according to the bonus terms. Please read the Bonus Terms before you start."
       },
       {
         "q": "I didn’t get the email. What now?",

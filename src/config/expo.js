@@ -7,9 +7,8 @@
  *   bonusOffer     false hides the $bonus hero card and bonus wording on the page and in e-mails
  *   bonus          the welcome bonus shown on the page, the button and in the e-mail (when bonusOffer is true)
  *   inviteCode     the invitation (IB / partner) code every account opened on this page is registered under.
- *   forceInviteCode  true: the server always uses inviteCode (a ?ref= link or a typed code cannot change it) and the form
- *                  hides the invitation field. false: inviteCode is only the default when the visitor gives none, and
- *                  a code in the link (?ref=, ?code=…) or typed in the form wins.
+ *   refCodes       optional list { key, code } — labels in messages/<lang>.json under form.refCodes.<key>.
+ *   forceInviteCode  true: the server always uses inviteCode (ignores the visitor's choice). false: the picked or typed code wins.
  */
 export const EXPO = {
   name: 'Smart Vision Summit (Investment Expo) Egypt 2026',
@@ -17,11 +16,16 @@ export const EXPO = {
   venue: 'The Nile Ritz-Carlton, Cairo, Egypt',
   city: 'Cairo',
   booth: '',
-  bonusOffer: false,
-  bonus: 0,
+  bonusOffer: true,
+  bonus: 50,
   currency: 'USD',
   inviteCode: 'VsL5fGK2',
-  forceInviteCode: true,
+  /** When set, visitors pick a partner in the form instead of typing a code. */
+  refCodes: [
+    { key: 'saraRedjil', code: 'VsL5fGK2' },
+    { key: 'nahlaMetwally', code: 'P2pRqhz6' }
+  ],
+  forceInviteCode: false,
   termsUrl: 'https://www.gtcfx.com/terms',
   bonusTermsUrl: 'https://www.gtcfx.com/terms',
   clientAgreementUrl: 'https://www.gtcfx.com/terms',
@@ -51,3 +55,8 @@ export const EXPO = {
 export const MAIN_SITE = 'https://www.gtcfx.com';
 
 export const hasBonusOffer = () => EXPO.bonusOffer !== false && Number(EXPO.bonus) > 0;
+
+export const hasRefCodePicker = () => Array.isArray(EXPO.refCodes) && EXPO.refCodes.length > 0;
+
+/** Ref codes the server will accept when refCodes is configured. */
+export const allowedRefCodes = () => (hasRefCodePicker() ? EXPO.refCodes.map((r) => r.code) : []);

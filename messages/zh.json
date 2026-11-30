@@ -88,9 +88,13 @@
     "countryPlaceholder": "请选择国家",
     "countriesFailed": "无法加载国家列表，请刷新页面。",
     "passwordNote": "无需设置密码：账户开通后，我们会立即将登录信息发送到您的邮箱。",
-    "invite": "邀请码",
+    "invite": "推荐码",
     "optional": "（选填）",
-    "invitePlaceholder": "请输入邀请码",
+    "invitePlaceholder": "请选择推荐码",
+    "refCodes": {
+      "saraRedjil": "Sara Redjil",
+      "nahlaMetwally": "Nahla Metwally"
+    },
     "termsBefore": "我已阅读并同意",
     "termsLink": "条款与条件",
     "bonusTermsLink": "赠金条款",
@@ -114,7 +118,8 @@
       "validCountry": "请从列表中选择国家。",
       "phone": "请输入手机号码。",
       "phoneInvalid": "请输入有效的手机号码。",
-      "terms": "请接受条款以继续。"
+      "terms": "请接受条款以继续。",
+      "invite": "请选择推荐码。"
     },
     "toast": {
       "otpSent": "6 位验证码已发送到您的邮箱。",

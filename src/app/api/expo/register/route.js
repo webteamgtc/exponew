@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { EXPO } from '@/config/expo';
+import { EXPO, allowedRefCodes, hasRefCodePicker } from '@/config/expo';
 import { langOf } from '@/i18n/locales';
 import { expoWelcomeEmail } from '@/lib/emails/expoWelcome';
 import { sendMail } from '@/lib/mailer';
@@ -51,11 +51,14 @@ export async function POST(req) {
   const area = clean(body.area, 6).replace(/\D/g, '');
   const country = clean(body.country, 80);
   const code = clean(body.code, 6).replace(/\D/g, '');
-  // with forceInviteCode every account goes under the expo's code, whatever the browser sends
-  const invite = EXPO.forceInviteCode && EXPO.inviteCode ? EXPO.inviteCode : clean(body.invite, 40) || EXPO.inviteCode;
+  let invite = clean(body.invite, 40);
+  if (EXPO.forceInviteCode && EXPO.inviteCode) invite = EXPO.inviteCode;
+  else if (hasRefCodePicker()) {
+    if (!allowedRefCodes().includes(invite)) invite = '';
+  } else if (!invite) invite = EXPO.inviteCode || '';
   const lang = langOf(clean(body.locale, 10));
 
-  if (!LETTERS_RE.test(firstname) || !LETTERS_RE.test(lastname) || !EMAIL_RE.test(email) || !/^\+\d{6,18}$/.test(phone) || !area || !country || !/^\d{6}$/.test(code)) {
+  if (!LETTERS_RE.test(firstname) || !LETTERS_RE.test(lastname) || !EMAIL_RE.test(email) || !/^\+\d{6,18}$/.test(phone) || !area || !country || !/^\d{6}$/.test(code) || !invite) {
     return NextResponse.json({ code: 400, message: 'Please check your details and try again.' }, { status: 400 });
   }
 
