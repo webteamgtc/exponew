@@ -5,6 +5,7 @@ import { langOf } from '@/i18n/locales';
 import { expoWelcomeEmail } from '@/lib/emails/expoWelcome';
 import { sendMail } from '@/lib/mailer';
 import { clientIp, crmWebContext, portalPost, rateLimit, tooMany } from '@/lib/api';
+import { UTM_KEYS } from '@/lib/utm';
 
 /**
  * Opens the visitor's GTC Cent account (POST from ExpoRegisterForm). The visitor doesn't choose a password:
@@ -13,7 +14,7 @@ import { clientIp, crmWebContext, portalPost, rateLimit, tooMany } from '@/lib/a
  *   3. registers the account in the CRM: same call and payload as the main site's live-account form
  *      (web.mygtc.app/api/pub/reg, base URL from GTC_PORTAL_API),
  *   4. e-mails the login details (src/lib/emails/expoWelcome.js) in the visitor's language,
- *   5. posts the registration to the Zapier hook (notifyZapier below), alongside the e-mail.
+ *   5. posts the registration to the Zapier hook (notifyZapier below) with UTM + expo metadata only there, not on CRM /reg.
  * → { code: 200, emailSent } on success, otherwise the CRM's { code, message } (e.g. wrong code, email taken).
  */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -62,6 +63,13 @@ export async function POST(req) {
     return NextResponse.json({ code: 400, message: 'Please check your details and try again.' }, { status: 400 });
   }
 
+  const utm = {};
+  for (const key of UTM_KEYS) {
+    const nested = body.utm && typeof body.utm === 'object' ? body.utm[key] : undefined;
+    const v = clean(body[key] ?? nested, 200);
+    if (v) utm[key] = v;
+  }
+
   const password = makePassword();
   const reg = EXPO.registration ?? {};
   const fields = {
@@ -96,7 +104,24 @@ export async function POST(req) {
   const mail = expoWelcomeEmail({ lang, name: firstname, email, password, portalUrl: EXPO.loginUrl, supportEmail: EXPO.supportEmail, expoName: EXPO.name, amount: EXPO.bonus });
   const [emailSent] = await Promise.all([
     sendMail({ to: email, ...mail }),
-    notifyZapier({ firstname, lastname, email, phone, area, country, invitation_code: invite, deep_link: clean(body.deepLink, 300), locale: lang, expo: EXPO.name, ip })
+    notifyZapier({
+      firstname,
+      lastname,
+      email,
+      phone,
+      area,
+      country,
+      invitation_code: invite,
+      deep_link: clean(body.deepLink, 300),
+      locale: lang,
+      expo: EXPO.name,
+      expo_name: EXPO.name,
+      expo_dates: EXPO.dates,
+      expo_venue: EXPO.venue,
+      expo_city: EXPO.city,
+      ip,
+      ...utm
+    })
   ]);
   return NextResponse.json({ code: 200, message: res?.message ?? '', emailSent });
 }

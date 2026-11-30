@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { EASE } from '@/components/motion';
 import { EMAIL_RE, LETTERS_RE, PHONE_COUNTRIES, Field, dialFor, fieldBox as box, fieldInput as input, fieldState as boxState, phoneCountryOf, phoneField as phoneCls, post, useGtcCountries } from '@/components/shared/formKit';
 import { EXPO, hasBonusOffer, hasRefCodePicker } from '@/config/expo';
+import { captureUtmFromUrl } from '@/lib/utm';
 import { cn } from '@/lib/utils';
 import OtpBoxes from './OtpBoxes';
 import RegisterSuccess from './RegisterSuccess';
@@ -48,6 +49,7 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
   const { countries, failed: countriesFailed, suggested } = useGtcCountries();
   const [inviteLocked, setInviteLocked] = useState(false);
   const [deepLink, setDeepLink] = useState('');
+  const [utm, setUtm] = useState({});
   const [sending, setSending] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -64,6 +66,7 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
     if (allowed && !EXPO.forceInviteCode) setValues((v) => ({ ...v, invite: partner }));
     setInviteLocked(locked && !!allowed);
     setDeepLink(dl);
+    setUtm(captureUtmFromUrl());
   }, []);
 
   // preselect the visitor's country once the list arrives
@@ -157,7 +160,8 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
       firstname: values.firstname.trim(),
       invite: values.invite.trim(),
       deepLink: deepLink.trim(),
-      locale
+      locale,
+      ...utm
     };
 
     submitLock.current = true;
