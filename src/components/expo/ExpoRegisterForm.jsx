@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { EASE } from '@/components/motion';
 import { EMAIL_RE, LETTERS_RE, PHONE_COUNTRIES, Field, dialFor, fieldBox as box, fieldInput as input, fieldState as boxState, phoneCountryOf, phoneField as phoneCls, post, useGtcCountries } from '@/components/shared/formKit';
 import { EXPO, hasBonusOffer, hasRefCodePicker } from '@/config/expo';
+import { resolveRefFromUrl } from '@/lib/refFromUrl';
 import { captureUtmFromUrl } from '@/lib/utm';
 import { cn } from '@/lib/utils';
 import OtpBoxes from './OtpBoxes';
@@ -33,10 +34,8 @@ const EMPTY = { firstname: '', lastname: '', phone: '', email: '', otp: '', coun
 const REQUIRED = ['firstname', 'lastname', 'phone', 'email', 'otp', 'country', ...(refPicker ? ['invite'] : []), 'terms'];
 const RESEND_SECONDS = 60;
 
-function readUrlParams() {
-  const q = new URLSearchParams(window.location.search);
-  const partner = q.get('code') || q.get('ref') || q.get('partner_id') || q.get('partner_code') || q.get('ib') || '';
-  return { partner, locked: !!(q.get('code') || q.get('ref')), deepLink: q.get('deep_link_value') || '' };
+function readDeepLink() {
+  return new URLSearchParams(window.location.search).get('deep_link_value') || '';
 }
 
 export default function ExpoRegisterForm({ onProgress, onDone, onReset, className }) {
@@ -48,6 +47,7 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
   const [touched, setTouched] = useState({});
   const { countries, failed: countriesFailed, suggested } = useGtcCountries();
   const [inviteLocked, setInviteLocked] = useState(false);
+  const [refPickerOptions, setRefPickerOptions] = useState(EXPO.refCodes ?? []);
   const [deepLink, setDeepLink] = useState('');
   const [utm, setUtm] = useState({});
   const [sending, setSending] = useState(false);
@@ -57,16 +57,19 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
   const [done, setDone] = useState(null);
   const submitLock = useRef(false);
 
+  const applyRefFromUrl = () => {
+    if (EXPO.forceInviteCode) return;
+    const resolved = resolveRefFromUrl(window.location.search);
+    setRefPickerOptions(resolved.pickerOptions);
+    setInviteLocked(resolved.lock);
+    if (resolved.invite) setValues((v) => ({ ...v, invite: resolved.invite }));
+  };
+
   // link parameters (after mount, so the page stays static)
   useEffect(() => {
-    const { partner, locked, deepLink: dl } = readUrlParams();
-    // with forceInviteCode the expo's code stays, whatever the link says
-    const codes = EXPO.refCodes?.map((r) => r.code) ?? [];
-    const allowed = partner && (!codes.length || codes.includes(partner));
-    if (allowed && !EXPO.forceInviteCode) setValues((v) => ({ ...v, invite: partner }));
-    setInviteLocked(locked && !!allowed);
-    setDeepLink(dl);
+    setDeepLink(readDeepLink());
     setUtm(captureUtmFromUrl());
+    applyRefFromUrl();
   }, []);
 
   // preselect the visitor's country once the list arrives
@@ -182,11 +185,14 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
 
   /** Clears everything for the next visitor (keeps the country and a locked invitation code, otherwise back to the expo's code). */
   const reset = () => {
+    const resolved = typeof window !== 'undefined' ? resolveRefFromUrl(window.location.search) : { invite: '', lock: false, pickerOptions: EXPO.refCodes ?? [] };
+    setRefPickerOptions(resolved.pickerOptions);
+    setInviteLocked(resolved.lock);
     setValues((v) => ({
       ...EMPTY,
       country: v.country,
       phone: dial ? `+${dial}` : '',
-      invite: inviteReadOnly ? v.invite : refPicker ? '' : EXPO.inviteCode
+      invite: refPicker ? resolved.invite || '' : EXPO.inviteCode
     }));
     setTouched({});
     setCodeSent(false);
@@ -343,7 +349,7 @@ export default function ExpoRegisterForm({ onProgress, onDone, onReset, classNam
                         <option value="" disabled>
                           {t('invitePlaceholder')}
                         </option>
-                        {EXPO.refCodes.map((r) => (
+                        {refPickerOptions.map((r) => (
                           <option key={r.code} value={r.code} className="text-ink">
                             {t(`refCodes.${r.key}`)}
                           </option>

@@ -7,7 +7,8 @@
  *   bonusOffer     false hides the $bonus hero card and bonus wording on the page and in e-mails
  *   bonus          the welcome bonus shown on the page, the button and in the e-mail (when bonusOffer is true)
  *   inviteCode     the invitation (IB / partner) code every account opened on this page is registered under.
- *   refCodes       optional list { key, code } — labels in messages/<lang>.json under form.refCodes.<key>.
+ *   refCodes       default dropdown { key, code } — labels in messages/<lang>.json under form.refCodes.<key>.
+ *   refCodesFromUrl  extra refs when the URL matches (e.g. HQ Office when ?utm_* is present); see src/lib/refFromUrl.js.
  *   forceInviteCode  true: the server always uses inviteCode (ignores the visitor's choice). false: the picked or typed code wins.
  */
 export const EXPO = {
@@ -24,6 +25,10 @@ export const EXPO = {
   refCodes: [
     { key: 'saraRedjil', code: 'VsL5fGK2' },
     { key: 'nahlaMetwally', code: 'P2pRqhz6' }
+  ],
+  /** Shown and auto-selected when the landing URL has query params (UTM, ?hq, etc.), unless ?ref= / ?code= wins. */
+  refCodesFromUrl: [
+    { key: 'hqOffice', code: 'WKj24DGN', whenAnyQuery: true, lock: true }
   ],
   forceInviteCode: false,
   termsUrl: 'https://www.gtcfx.com/terms',
@@ -58,5 +63,9 @@ export const hasBonusOffer = () => EXPO.bonusOffer !== false && Number(EXPO.bonu
 
 export const hasRefCodePicker = () => Array.isArray(EXPO.refCodes) && EXPO.refCodes.length > 0;
 
-/** Ref codes the server will accept when refCodes is configured. */
-export const allowedRefCodes = () => (hasRefCodePicker() ? EXPO.refCodes.map((r) => r.code) : []);
+/** Ref codes the server will accept when the ref picker is enabled. */
+export const allowedRefCodes = () => {
+  if (!hasRefCodePicker()) return [];
+  const codes = [...(EXPO.refCodes ?? []), ...(EXPO.refCodesFromUrl ?? [])].map((r) => r.code);
+  return [...new Set(codes)];
+};
