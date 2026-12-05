@@ -47,7 +47,7 @@ export const EXPO = {
    */
   registration: {
     type: 0,
-    activityCode: 'EkxQ2h',
+    activityCode: 'S2bugC',
     fromType: '',
     fromClientId: '',
     recommend: ''
